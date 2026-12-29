@@ -3,6 +3,7 @@
 		"authors": [
 			"Amankel'dy",
 			"Arystanbek",
+			"Casserium",
 			"Daniyar",
 			"Darzz",
 			"GaiJin",
@@ -10,8 +11,7 @@
 			"Kaztrans",
 			"Nurlan",
 			"U.ayaao.p",
-			"СеніңШешең",
-			"Casserium"
+			"СеніңШешең"
 		]
 	},
 	"skinname-vector": "Ескі Vector (2010)",
@@ -20,8 +20,6 @@
 	"vector-skin-desc": "2 Vector мұқабасын ұсынады:\n* 2011 - түрі жаңа, көптеген қолданыс мүмкіндіктері қосылған MonoBook-тың заманауи нұсқасы.\n* 2022 - Уикимедиа [[mw:Desktop Improvements]] жобасының бір бөлігі ретінде құрастырылған Vector.",
 	"prefs-vector-enable-vector-1-label": "Ескі Vector қолдану",
 	"prefs-vector-enable-vector-1-help": "Алдағы бірнеше жылда біз Vector мәнерін біртіндеп жаңартамыз. Ескі Vector сізге Vector-дың бұрынғы нұсқасын көруге мүмкіндік береді (2019 жылғы желтоқсандағы жағдай бойынша). Жаңартулар туралы көбірек білу үшін [[mw:Reading/Web/Desktop_Improvements|жоба бетімізге]] өтіңіз.",
-	"vector-opt-out": "Ескі көрініске ауысу",
-	"vector-opt-out-tooltip": "Мәнердің ескі көрінісіне (ескі Vector-ға) қайту үшін баптауларыңызды өзгертіңіз",
 	"vector.css": "/* Мұндағы барлық CSS Vector мұқабасы бар қатысушыларға жүктеледі */",
 	"vector.js": "/* Мұндағы барлық JavaScript Vector мұқабасы бар қатысушыларға жүктеледі */",
 	"vector-action-toggle-sidebar": "Бүйірлік тақтаны қосу/өшіру",
@@ -60,15 +58,10 @@
 	"skin-theme-night-label": "Қараңғы",
 	"skin-theme-os-label": "Өздігінен",
 	"skin-theme-exclusion-notice": "Бұл бет үнемі жарық күйде көрінеді.",
-	"vector-search-loader": "Іздеу ұсыныстары жүктелуде",
-	"vector-searchsuggest-containing": "<strong class=\"cdx-typeahead-search__search-footer__query\">«$1»</strong> бар беттерді іздеу",
 	"vector-intro-page": "Жәрдем:Таныстыру",
 	"vector-toc-label": "Мазмұны",
 	"vector-toc-beginning": "Кіріспе",
 	"vector-toc-toggle-button-label": "$1 суббөлімін көрсету/жасыру",
-	"vector-anon-user-menu-pages": "Шыққан өңдеушілерге арналған беттер",
-	"vector-anon-user-menu-pages-learn": "көбірек білу",
-	"vector-anon-user-menu-pages-label": "Өңдеу туралы көбірек білу",
 	"vector-main-menu-tooltip": "Басты мәзір",
 	"vector-toc-menu-tooltip": "Мазмұны",
 	"vector-toc-collapsible-button-label": "Мазмұнды көрсету/жасыру",

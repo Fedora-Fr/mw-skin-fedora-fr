@@ -1,11 +1,11 @@
 {
 	"@metadata": {
 		"authors": [
+			"Ameisenigel",
 			"Servien",
 			"Slomox",
 			"Wikiundeplattsnacker",
-			"Zylbath",
-			"Ameisenigel"
+			"Zylbath"
 		]
 	},
 	"vector-languages": "Spraken",
@@ -36,10 +36,8 @@
 	"skin-theme-night-label": "Düüster",
 	"skin-theme-os-label": "Automatisch",
 	"skin-theme-exclusion-notice": "Disse Siet is ümmer in hellen Modus.",
-	"vector-searchsuggest-containing": "Söök för Sieden mit <strong class=\"cdx-typeahead-search__search-footer__query\">$1</strong>",
 	"vector-toc-label": "Inholtsverteken",
 	"vector-toc-beginning": "Anfang",
-	"vector-anon-user-menu-pages": "Sieden för afmellt Brukers",
 	"vector-main-menu-label": "Hööftmenü",
 	"vector-feature-custom-font-size-exclusion-notice": "Disse Siet bruukt ümmer en lütten Gröötd",
 	"vector-page-tools-label": "Warktüüch",

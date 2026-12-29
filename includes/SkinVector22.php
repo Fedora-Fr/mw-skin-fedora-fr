@@ -3,15 +3,17 @@
 namespace MediaWiki\Skins\Vector;
 
 use MediaWiki\Html\Html;
-use MediaWiki\Languages\LanguageConverterFactory;
+use MediaWiki\Language\LanguageConverterFactory;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Registration\ExtensionRegistry;
+use MediaWiki\Skin\SkinMustache;
+use MediaWiki\Skin\SkinTemplate;
 use MediaWiki\Skins\Vector\Components\VectorComponentAppearance;
 use MediaWiki\Skins\Vector\Components\VectorComponentButton;
 use MediaWiki\Skins\Vector\Components\VectorComponentDropdown;
 use MediaWiki\Skins\Vector\Components\VectorComponentLanguageDropdown;
 use MediaWiki\Skins\Vector\Components\VectorComponentMainMenu;
-use MediaWiki\Skins\Vector\Components\VectorComponentPageTools;
+use MediaWiki\Skins\Vector\Components\VectorComponentPageToolbar;
 use MediaWiki\Skins\Vector\Components\VectorComponentPinnableContainer;
 use MediaWiki\Skins\Vector\Components\VectorComponentSearchBox;
 use MediaWiki\Skins\Vector\Components\VectorComponentStickyHeader;
@@ -20,9 +22,8 @@ use MediaWiki\Skins\Vector\Components\VectorComponentUserLinks;
 use MediaWiki\Skins\Vector\Components\VectorComponentVariants;
 use MediaWiki\Skins\Vector\FeatureManagement\FeatureManager;
 use MediaWiki\Skins\Vector\FeatureManagement\FeatureManagerFactory;
+use MobileContext;
 use RuntimeException;
-use SkinMustache;
-use SkinTemplate;
 
 /**
  * @ingroup Skins
@@ -34,19 +35,16 @@ class SkinVector22 extends SkinMustache {
 	/** @var null|array for caching purposes */
 	private $languages;
 
-	private LanguageConverterFactory $languageConverterFactory;
-	private FeatureManagerFactory $featureManagerFactory;
 	private ?FeatureManager $featureManager = null;
 
 	public function __construct(
-		LanguageConverterFactory $languageConverterFactory,
-		FeatureManagerFactory $featureManagerFactory,
+		private readonly LanguageConverterFactory $languageConverterFactory,
+		private readonly FeatureManagerFactory $featureManagerFactory,
+		private readonly ?MobileContext $mobFrontContext,
 		array $options
 	) {
 		parent::__construct( $options );
-		$this->languageConverterFactory = $languageConverterFactory;
 		// Cannot use the context in the constructor, setContext is called after construction
-		$this->featureManagerFactory = $featureManagerFactory;
 	}
 
 	/**
@@ -54,7 +52,18 @@ class SkinVector22 extends SkinMustache {
 	 */
 	protected function runOnSkinTemplateNavigationHooks( SkinTemplate $skin, &$content_navigation ) {
 		parent::runOnSkinTemplateNavigationHooks( $skin, $content_navigation );
-		Hooks::onSkinTemplateNavigation( $skin, $content_navigation );
+		$userPage = $content_navigation['user-page']['userpage'] ?? null;
+		if ( $userPage ) {
+			if ( isset( $userPage['class'] ) ) {
+				$userPage['class'] .= ' vector-menu-item--collapsible';
+			} else {
+				$userPage['class'] = ' vector-menu-item--collapsible';
+			}
+
+			$content_navigation['user-menu'] = [
+				'user-page' => $userPage,
+			] + $content_navigation['user-menu'];
+		}
 	}
 
 	/**
@@ -66,11 +75,11 @@ class SkinVector22 extends SkinMustache {
 		// For historic reasons, the viewport is added when Vector is loaded on the mobile
 		// domain. This is only possible for 3rd parties or by useskin parameter as there is
 		// no preference for changing mobile skin. Only need to check if $responsive is falsey.
-		if ( !$responsive && ExtensionRegistry::getInstance()->isLoaded( 'MobileFrontend' ) ) {
-			$mobFrontContext = MediaWikiServices::getInstance()->getService( 'MobileFrontend.Context' );
-			if ( $mobFrontContext->shouldDisplayMobileView() ) {
-				return true;
-			}
+		if ( !$responsive &&
+			$this->mobFrontContext &&
+			$this->mobFrontContext->shouldDisplayMobileView()
+		) {
+			return true;
 		}
 		return $responsive;
 	}
@@ -89,8 +98,6 @@ class SkinVector22 extends SkinMustache {
 	 * This should be upstreamed to the Skin class in core once the logic is finalized.
 	 * Returns false if the page is a special page without any languages, or if an action
 	 * other than view is being used.
-	 *
-	 * @return bool
 	 */
 	private function canHaveLanguages(): bool {
 		$action = $this->getActionName();
@@ -108,26 +115,19 @@ class SkinVector22 extends SkinMustache {
 	}
 
 	/**
-	 * Remove the add topic button from data-views if present
+	 * Check if the add topic button is present.
 	 *
 	 * @param array &$parentData Template data
-	 * @return bool An add topic button was removed
+	 * @return bool The add topic button is present
 	 */
-	private function removeAddTopicButton( array &$parentData ): bool {
-		$views = $parentData['data-portlets']['data-views']['array-items'];
-		$hasAddTopicButton = false;
-		$html = '';
-		foreach ( $views as $i => $view ) {
-			if ( $view['id'] === 'ca-addsection' ) {
-				array_splice( $views, $i, 1 );
-				$hasAddTopicButton = true;
-				continue;
-			}
-			$html .= $view['html-item'];
-		}
-		$parentData['data-portlets']['data-views']['array-items'] = $views;
-		$parentData['data-portlets']['data-views']['html-items'] = $html;
-		return $hasAddTopicButton;
+	private function hasAddTopicButton( array &$parentData ): bool {
+		return in_array(
+			'ca-addsection',
+			array_column(
+				$parentData['data-portlets']['data-views']['array-items'], 'id'
+			),
+			true
+		);
 	}
 
 	private function getFeatureManager(): FeatureManager {
@@ -169,8 +169,6 @@ class SkinVector22 extends SkinMustache {
 	/**
 	 * Whether or not the languages are out of the sidebar and in the content either at
 	 * the top or the bottom.
-	 *
-	 * @return bool
 	 */
 	final protected function isLanguagesInContent(): bool {
 		return $this->isLanguagesInContentAt( 'top' ) || $this->isLanguagesInContentAt( 'bottom' );
@@ -178,8 +176,6 @@ class SkinVector22 extends SkinMustache {
 
 	/**
 	 * Calls getLanguages with caching.
-	 *
-	 * @return array
 	 */
 	protected function getLanguagesCached(): array {
 		if ( $this->languages === null ) {
@@ -190,8 +186,6 @@ class SkinVector22 extends SkinMustache {
 
 	/**
 	 * Check whether ULS is enabled
-	 *
-	 * @return bool
 	 */
 	final protected function isULSExtensionEnabled(): bool {
 		return ExtensionRegistry::getInstance()->isLoaded( 'UniversalLanguageSelector' );
@@ -219,33 +213,11 @@ class SkinVector22 extends SkinMustache {
 	 * the ULS extension is enabled, and we are on a subect page. Hide it otherwise.
 	 * There is no point in showing the language button if ULS extension is unavailable
 	 * as there is no ways to add languages without it.
-	 * @return bool
 	 */
 	protected function shouldHideLanguages(): bool {
 		$title = $this->getTitle();
 		$isSubjectPage = $title && $title->exists() && !$title->isTalkPage();
 		return !$this->isLanguagesInContent() || !$this->isULSExtensionEnabled() || !$isSubjectPage;
-	}
-
-	/**
-	 * Merges the `view-overflow` menu into the `action` menu.
-	 * This ensures that the previous state of the menu e.g. emptyPortlet class
-	 * is preserved.
-	 *
-	 * @param array $data
-	 * @return array
-	 */
-	private function mergeViewOverflowIntoActions( array $data ): array {
-		$portlets = $data['data-portlets'];
-		$actions = $portlets['data-actions'];
-		$overflow = $portlets['data-views-overflow'];
-		// if the views overflow menu is not empty, then signal that the more menu despite
-		// being initially empty now has collapsible items.
-		if ( !$overflow['is-empty'] ) {
-			$data['data-portlets']['data-actions']['class'] .= ' vector-has-collapsible-items';
-		}
-		$data['data-portlets']['data-actions']['html-items'] = $overflow['html-items'] . $actions['html-items'];
-		return $data;
 	}
 
 	/**
@@ -255,55 +227,15 @@ class SkinVector22 extends SkinMustache {
 		$original = parent::getHtmlElementAttributes();
 		$featureManager = $this->getFeatureManager();
 		$original['class'] .= ' ' . implode( ' ', $featureManager->getFeatureBodyClass() );
-
-		if ( $featureManager->isFeatureEnabled( Constants::FEATURE_STICKY_HEADER ) ) {
-			// T290518: Add scroll padding to root element when the sticky header is
-			// enabled. This class needs to be server rendered instead of added from
-			// JS in order to correctly handle situations where the sticky header
-			// isn't visible yet but we still need scroll padding applied (e.g. when
-			// the user navigates to a page with a hash fragment in the URI). For this
-			// reason, we can't rely on the `vector-sticky-header-visible` class as it
-			// is added too late.
-			//
-			// Please note that this class applies scroll padding which does not work
-			// when applied to the body tag in Chrome, Safari, and Firefox (and
-			// possibly others). It must instead be applied to the html tag.
-			$original['class'] = implode( ' ', [ $original['class'] ?? '', self::STICKY_HEADER_ENABLED_CLASS ] );
-		}
-		$original['class'] = trim( $original['class'] );
+		// The sticky header is now always enabled, so we apply the class unconditionally.
+		$original['class'] = trim( implode( ' ', [ $original['class'] ?? '', self::STICKY_HEADER_ENABLED_CLASS ] ) );
 
 		return $original;
 	}
 
 	/**
-	 * Pulls the page tools menu out of $sidebar into $pageToolsMenu
-	 *
-	 * @param array &$sidebar
-	 * @param array &$pageToolsMenu
-	 */
-	private static function extractPageToolsFromSidebar( array &$sidebar, array &$pageToolsMenu ) {
-		$restPortlets = $sidebar[ 'array-portlets-rest' ] ?? [];
-		$toolboxMenuIndex = array_search(
-			VectorComponentPageTools::TOOLBOX_ID,
-			array_column(
-				$restPortlets,
-				'id'
-			)
-		);
-
-		if ( $toolboxMenuIndex !== false ) {
-			// Splice removes the toolbox menu from the $restPortlets array
-			// and current returns the first value of array_splice, i.e. the $toolbox menu data.
-			$pageToolsMenu = array_splice( $restPortlets, $toolboxMenuIndex );
-			$sidebar['array-portlets-rest'] = $restPortlets;
-		}
-	}
-
-	/**
 	 * Get the ULS button label, accounting for the number of available
 	 * languages.
-	 *
-	 * @return array
 	 */
 	final protected function getULSLabels(): array {
 		$numLanguages = count( $this->getLanguagesCached() );
@@ -322,11 +254,20 @@ class SkinVector22 extends SkinMustache {
 	}
 
 	/**
-	 * @return array
+	 * @param array $portlets
+	 * @return bool
 	 */
+	private function isReadingListsEnabled( array $portlets ): bool {
+		foreach ( $portlets['data-user-menu']['array-items'] as $item ) {
+			if ( $item['id'] === 'pt-readinglists' ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public function getTemplateData(): array {
 		$parentData = parent::getTemplateData();
-		$parentData = $this->mergeViewOverflowIntoActions( $parentData );
 		$portlets = $parentData['data-portlets'];
 
 		$langData = $portlets['data-languages'] ?? null;
@@ -334,11 +275,8 @@ class SkinVector22 extends SkinMustache {
 		$featureManager = $this->getFeatureManager();
 
 		$sidebar = $parentData[ 'data-portlets-sidebar' ];
-		$pageToolsMenu = [];
-		self::extractPageToolsFromSidebar( $sidebar, $pageToolsMenu );
 
-		$hasAddTopicButton = $config->get( 'VectorPromoteAddTopic' ) &&
-			$this->removeAddTopicButton( $parentData );
+		$hasAddTopicButton = $this->hasAddTopicButton( $parentData );
 
 		$langButtonClass = $langData['class'] ?? '';
 		$ulsLabels = $this->getULSLabels();
@@ -367,11 +305,14 @@ class SkinVector22 extends SkinMustache {
 				'data-page-titlebar-toc-dropdown' => new VectorComponentDropdown(
 					'vector-page-titlebar-toc',
 					// label
-					$this->msg( 'vector-toc-collapsible-button-label' ),
+					$this->msg( 'vector-toc-collapsible-button-label' )->text(),
 					// class
 					'vector-page-titlebar-toc vector-button-flush-left',
 					// icon
 					'listBullet',
+					Html::expandAttributes( [
+						'title' => $this->msg( 'vector-toc-menu-tooltip' )->text(),
+					] )
 				),
 				'data-page-titlebar-toc-pinnable-container' => new VectorComponentPinnableContainer(
 					'vector-page-titlebar-toc',
@@ -380,7 +321,7 @@ class SkinVector22 extends SkinMustache {
 				'data-sticky-header-toc-dropdown' => new VectorComponentDropdown(
 					'vector-sticky-header-toc',
 					// label
-					$this->msg( 'vector-toc-collapsible-button-label' ),
+					$this->msg( 'vector-toc-collapsible-button-label' )->text(),
 					// class
 					'mw-portlet mw-portlet-sticky-header-toc vector-sticky-header-toc vector-button-flush-left',
 					// icon
@@ -415,13 +356,13 @@ class SkinVector22 extends SkinMustache {
 				$this->languageConverterFactory,
 				$portlets['data-variants'],
 				$title->getPageLanguage(),
-				$this->msg( 'vector-language-variant-switcher-label' )
+				$this->msg( 'vector-language-variant-switcher-label' )->text()
 			),
 			'data-vector-user-links' => new VectorComponentUserLinks(
 				$localizer,
 				$user,
+				MediaWikiServices::getInstance()->getUserNameUtils(),
 				$portlets,
-				$this->getOptions()['link'],
 				$userPage[ 'icon' ] ?? ''
 			),
 			'data-lang-dropdown' => $langData ? new VectorComponentLanguageDropdown(
@@ -457,17 +398,17 @@ class SkinVector22 extends SkinMustache {
 				VectorComponentMainMenu::ID . '-dropdown',
 				$this->msg( VectorComponentMainMenu::ID . '-label' )->text(),
 				VectorComponentMainMenu::ID . '-dropdown' . ' vector-button-flush-left vector-button-flush-right',
-				'menu'
+				'menu',
+				Html::expandAttributes( [
+					'title' => $this->msg( 'vector-main-menu-tooltip' )->text(),
+				] )
 			),
-			'data-page-tools' => new VectorComponentPageTools(
-				array_merge( [ $portlets['data-actions'] ?? [] ], $pageToolsMenu ),
+			'data-page-toolbar' => new VectorComponentPageToolbar(
 				$localizer,
-				$featureManager
-			),
-			'data-page-tools-dropdown' => new VectorComponentDropdown(
-				VectorComponentPageTools::ID . '-dropdown',
-				$this->msg( 'toolbox' )->text(),
-				VectorComponentPageTools::ID . '-dropdown',
+				$featureManager,
+				$portlets,
+				$sidebar,
+				$hasAddTopicButton
 			),
 			'data-appearance' => new VectorComponentAppearance( $localizer, $featureManager ),
 			'data-appearance-dropdown' => new VectorComponentDropdown(
@@ -476,12 +417,10 @@ class SkinVector22 extends SkinMustache {
 				'',
 				'appearance',
 				Html::expandAttributes( [
-					'title' => $this->msg( 'vector-appearance-tooltip' ),
+					'title' => $this->msg( 'vector-appearance-tooltip' )->text(),
 				] )
 			),
-			'data-vector-sticky-header' => $featureManager->isFeatureEnabled(
-				Constants::FEATURE_STICKY_HEADER
-			) ? new VectorComponentStickyHeader(
+			'data-vector-sticky-header' => new VectorComponentStickyHeader(
 				$localizer,
 				new VectorComponentSearchBox(
 					$parentData['data-search-box'],
@@ -505,10 +444,11 @@ class SkinVector22 extends SkinMustache {
 							'tabindex' => '-1',
 							'data-event-name' => 'ui.dropdown-p-lang-btn-sticky-header'
 						],
-						'quiet',
+						'quiet'
 					) : null,
-				$this->isVisualEditorTabPositionFirst( $portlets[ 'data-views' ] )
-			) : null,
+				$this->isVisualEditorTabPositionFirst( $portlets[ 'data-views' ] ),
+				$this->isReadingListsEnabled( $portlets )
+			),
 		];
 
 		foreach ( $components as $key => $component ) {
@@ -516,6 +456,13 @@ class SkinVector22 extends SkinMustache {
 			if ( $component ) {
 				$parentData[$key] = $component->getTemplateData();
 			}
+		}
+
+		// Add noprint to footer-icons so they are hidden in print view.
+		// The legacy SkinComponentFooter set this via className; portlet
+		// data does not carry it.
+		if ( isset( $parentData['data-portlets']['data-footer-icons'] ) ) {
+			$parentData['data-portlets']['data-footer-icons']['class'] .= ' noprint';
 		}
 
 		return array_merge( $parentData, [

@@ -46,49 +46,9 @@ Certain configuration is used by us during rollout of new features with the expe
 
 Do not rely on any of the feature flags documented here. They should not be considered stable.
 
-- wgVectorPromoteAddTopic
-
-  - Determines whether the Add topic feature is promoted in discussions.
-
-  - Default: `false`
-
-  - Removal ticket: [https://phabricator.wikimedia.org/T331312](https://phabricator.wikimedia.org/T331312)
-
-- wgVectorDefaultSkinVersionForExistingAccounts
-
-  - Sets the default skin version for existing accounts in Vector skin. Exists to assist roll out of desktop improvements project.
-
-  - Default: `'2'`
-
-  - `legacy-vector` set to `'1'`.
-
-  - Removal ticket:  [https://phabricator.wikimedia.org/T358273](https://phabricator.wikimedia.org/T358273)
-
-- wgVectorDefaultSkinVersionForNewAccounts
-
-  - Sets the default skin version for new accounts in Vector skin. Exists to assist roll out of desktop improvements project.
-
-  - Default: `'2'`
-
-  - `legacy-vector` set to `'1'`.
-
-  - Removal ticket: [https://phabricator.wikimedia.org/T358273](https://phabricator.wikimedia.org/T358273)
-
-- wgVectorStickyHeader
-
-  - Determines whether a sticky header is provided.
-
-  - Removal ticket: [https://phabricator.wikimedia.org/T332728](https://phabricator.wikimedia.org/T332728)
-
 - wgVectorLanguageInMainPageHeader
 
   - Shows language selector beside the main page title.
-
-  - Removal ticket: [https://phabricator.wikimedia.org/T179159](https://phabricator.wikimedia.org/T179159)
-
-- wgVectorNightMode
-
-  - Enables the night mode feature in client preferences
 
   - Removal ticket: [https://phabricator.wikimedia.org/T179159](https://phabricator.wikimedia.org/T179159)
 
@@ -98,17 +58,11 @@ Do not rely on any of the feature flags documented here. They should not be cons
 
   - Removal ticket: [https://phabricator.wikimedia.org/T106463](https://phabricator.wikimedia.org/T106463)
 
-- wgVectorWebABTestEnrollment
-
-  - Configures web A/B test enrollment for the Vector skin. This is intended to only be used by developers, as it requires writing associated code.
-
-  - Specifies experiment details and sampling rates.
-
-  - Note: The assumption is that A/B testing will always be occurring in this skin so would never be removed unlike the other flags.
-
 - wgVectorWrapTablesTemporary
-   - When enabled, certain tables will be wrapped in a div to make them horizontally scrollable when no
+
+  - When enabled, certain tables will be wrapped in a div to make them horizontally scrollable when no
      space is available.
+
   - Removal ticket: [https://phabricator.wikimedia.org/T361737](https://phabricator.wikimedia.org/T361737)
 
 ## Site-level Configuration
@@ -133,15 +87,29 @@ Different projects have different needs, so some configuration on the site level
 
   - Configurable for different wikis. This is currently used on projects like Wikimedia Commons, MediaWiki and Wikidata which do not have separate language sites.
 
-- wgVectorWvuiSearchOptions
+- wgVectorLanguageInMainMenu
 
-  - Configures search options for the Vector skin.
+  - When enabled languaged appear in the sidebar regardless of value of wgVectorLanguageInHeader.
 
-  - Includes thumbnail and description display.
+  - This configuration is unstable and strictly for use in Russian Wikipedia only.
 
-- wgVectorSearchApiUrl
+- wgVectorTypeahead
 
-  - Allows site to specify an alternative API for search queries. If not set uses default MediaWiki search. Mostly used for development purposes.
+  - Configures Typeahead Search APIs including an alternative API for search queries and search recommendations. The alternative search queries API is mostly used for development purposes, as if it's not set, it uses default MediaWiki search. The recommendations API is disabled by default.
+
+  - Configures Typeahead Search options, including thumbnail and description display.
+
+Example:
+  ```
+  $wgVectorTypeahead = [
+    "apiUrl" => 'https://en.wikipedia.org/w/rest.php',
+    "recommendationApiUrl" => 'https://en.wikipedia.org/w/rest.php/v1/search/page?q=morelike:$1&limit=20',
+    "options" => [
+      "showThumbnail" => true,
+      "showDescription" => true
+    ]
+  ]
+  ```
 
 ## User Preference Options Glossary
 

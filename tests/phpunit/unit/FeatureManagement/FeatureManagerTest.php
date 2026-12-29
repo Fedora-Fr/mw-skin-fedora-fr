@@ -22,6 +22,7 @@
 namespace MediaWiki\Skins\Vector\Tests\Unit\FeatureManagement;
 
 use MediaWiki\Context\RequestContext;
+use MediaWiki\Skins\Vector\ConfigHelper;
 use MediaWiki\Skins\Vector\FeatureManagement\FeatureManager;
 use MediaWiki\User\Options\UserOptionsLookup;
 
@@ -40,8 +41,9 @@ class FeatureManagerTest extends \MediaWikiUnitTestCase {
 		$this->expectException( \LogicException::class );
 
 		$featureManager = new FeatureManager(
+			$this->createMock( ConfigHelper::class ),
 			$this->createMock( UserOptionsLookup::class ),
-			RequestContext::getMain()
+			new RequestContext()
 		);
 		$featureManager->registerSimpleRequirement( 'requirementA', true );
 		$featureManager->registerSimpleRequirement( 'requirementA', true );
@@ -74,8 +76,9 @@ class FeatureManagerTest extends \MediaWikiUnitTestCase {
 		$this->expectException( $expectedExceptionType );
 
 		$featureManager = new FeatureManager(
+			$this->createMock( ConfigHelper::class ),
 			$this->createMock( UserOptionsLookup::class ),
-			RequestContext::getMain()
+			new RequestContext()
 		);
 		$featureManager->registerSimpleRequirement( 'requirement', true );
 		$featureManager->registerFeature( 'feature', $config );
@@ -86,8 +89,9 @@ class FeatureManagerTest extends \MediaWikiUnitTestCase {
 	 */
 	public function testIsRequirementMet() {
 		$featureManager = new FeatureManager(
+			$this->createMock( ConfigHelper::class ),
 			$this->createMock( UserOptionsLookup::class ),
-			RequestContext::getMain()
+			new RequestContext()
 		);
 		$featureManager->registerSimpleRequirement( 'enabled', true );
 		$featureManager->registerSimpleRequirement( 'disabled', false );
@@ -103,8 +107,9 @@ class FeatureManagerTest extends \MediaWikiUnitTestCase {
 		$this->expectException( \InvalidArgumentException::class );
 
 		$featureManager = new FeatureManager(
+			$this->createMock( ConfigHelper::class ),
 			$this->createMock( UserOptionsLookup::class ),
-			RequestContext::getMain()
+			new RequestContext()
 		);
 		$featureManager->isRequirementMet( 'foo' );
 	}
@@ -116,8 +121,9 @@ class FeatureManagerTest extends \MediaWikiUnitTestCase {
 		$this->expectException( \LogicException::class );
 
 		$featureManager = new FeatureManager(
+			$this->createMock( ConfigHelper::class ),
 			$this->createMock( UserOptionsLookup::class ),
-			RequestContext::getMain()
+			new RequestContext()
 		);
 		$featureManager->registerFeature( 'featureA', [] );
 		$featureManager->registerFeature( 'featureA', [] );
@@ -128,8 +134,9 @@ class FeatureManagerTest extends \MediaWikiUnitTestCase {
 	 */
 	public function testIsFeatureEnabled() {
 		$featureManager = new FeatureManager(
+			$this->createMock( ConfigHelper::class ),
 			$this->createMock( UserOptionsLookup::class ),
-			RequestContext::getMain()
+			new RequestContext()
 		);
 		$featureManager->registerSimpleRequirement( 'foo', false );
 		$featureManager->registerFeature( 'requiresFoo', 'foo' );
@@ -162,8 +169,9 @@ class FeatureManagerTest extends \MediaWikiUnitTestCase {
 		$this->expectException( \InvalidArgumentException::class );
 
 		$featureManager = new FeatureManager(
+			$this->createMock( ConfigHelper::class ),
 			$this->createMock( UserOptionsLookup::class ),
-			RequestContext::getMain()
+			new RequestContext()
 		);
 		$featureManager->isFeatureEnabled( 'foo' );
 	}

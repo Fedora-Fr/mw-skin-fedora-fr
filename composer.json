@@ -24,7 +24,7 @@
 		"irc": "irc://irc.libera.chat/mediawiki"
 	},
 	"require": {
-		"composer/installers": "^2.3.0"
+		"composer/installers": ">1.0.12"
 	},
 	"extra": {
 		"branch-alias": {
@@ -33,7 +33,7 @@
 		"installer-name": "Vector"
 	},
 	"require-dev": {
-		"mediawiki/mediawiki-codesniffer": "52.0.2",
+		"mediawiki/mediawiki-codesniffer": "52.0.0",
 		"mediawiki/mediawiki-phan-config": "0.20.0",
 		"mediawiki/minus-x": "2.0.1",
 		"php-parallel-lint/php-console-highlighter": "1.0.0",
@@ -49,7 +49,7 @@
 			"@phpcs",
 			"minus-x check ."
 		],
-		"test:size": "php ../../vendor/phpunit/phpunit/phpunit -c ../../phpunit.xml.dist tests/phpunit/structure/BundleSizeTest.php",
+		"test:size": "@composer -d ../../ phpunit skins/Vector/tests/phpunit/structure/BundleSizeTest.php",
 		"phan": "phan -d . --long-progress-bar",
 		"phpcs": "phpcs -sp --cache"
 	},
@@ -57,6 +57,9 @@
 		"allow-plugins": {
 			"composer/installers": true,
 			"dealerdirect/phpcodesniffer-composer-installer": true
+		},
+		"audit": {
+			"block-insecure": false
 		}
 	}
 }

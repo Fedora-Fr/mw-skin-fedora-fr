@@ -1,7 +1,7 @@
 <?php
 namespace MediaWiki\Skins\Vector;
 
-use FatalError;
+use MediaWiki\Exception\FatalError;
 
 /**
  * A namespace for Vector constants for internal Vector usage only. **Do not rely on this file as an
@@ -21,23 +21,6 @@ final class Constants {
 	 * @var string
 	 */
 	public const SKIN_NAME_LEGACY = 'vector';
-
-	// These are used to provide different default skin for new users.
-	/**
-	 * @var string
-	 */
-	public const SKIN_VERSION_LEGACY = '1';
-	/**
-	 * @var string
-	 */
-	public const SKIN_VERSION_LATEST = '2';
-
-	// These are tightly coupled to skin.json's configs. See skin.json for documentation.
-	/**
-	 * @var string
-	 */
-	public const CONFIG_KEY_DEFAULT_SKIN_VERSION_FOR_NEW_ACCOUNTS =
-		'VectorDefaultSkinVersionForNewAccounts';
 
 	/**
 	 * @var string
@@ -69,6 +52,11 @@ final class Constants {
 	/**
 	 * @var string
 	 */
+	public const FEATURE_LANGUAGE_IN_MAIN_MENU = 'LanguageInMainMenu';
+
+	/**
+	 * @var string
+	 */
 	public const CONFIG_KEY_LANGUAGE_IN_HEADER = 'VectorLanguageInHeader';
 
 	/**
@@ -79,24 +67,12 @@ final class Constants {
 	/**
 	 * @var string
 	 */
-	public const CONFIG_STICKY_HEADER = 'VectorStickyHeader';
+	public const CONFIG_KEY_LANGUAGE_IN_MAIN_MENU = 'VectorLanguageInMainMenu';
 
 	/**
 	 * @var string
 	 */
-	public const REQUIREMENT_STICKY_HEADER = 'StickyHeader';
-
-	/**
-	 * @var string
-	 */
-	public const FEATURE_STICKY_HEADER = 'StickyHeader';
-
-	/**
-	 * Defines whether an A/B test is running.
-	 *
-	 * @var string
-	 */
-	public const CONFIG_WEB_AB_TEST_ENROLLMENT = 'VectorWebABTestEnrollment';
+	public const REQUIREMENT_LANGUAGE_IN_MAIN_MENU = 'LanguageInMainMenu';
 
 	/**
 	 * The `mediawiki.searchSuggest` protocol piece of the SearchSatisfaction instrumention reads
@@ -142,11 +118,6 @@ final class Constants {
 	 * @var string
 	 */
 	public const FEATURE_LANGUAGE_IN_MAIN_PAGE_HEADER = 'LanguageInMainPageHeader';
-
-	/**
-	 * @var string
-	 */
-	public const WEB_AB_TEST_ARTICLE_ID_FACTORY_SERVICE = 'WikimediaEvents.WebABTestArticleIdFactory';
 
 	/**
 	 * @var string
@@ -256,21 +227,6 @@ final class Constants {
 	/**
 	 * @var string
 	 */
-	public const CONFIG_KEY_NIGHT_MODE = 'VectorNightMode';
-
-	/**
-	 * @var string
-	 */
-	public const FEATURE_NIGHT_MODE = 'NightMode';
-
-	/**
-	 * @var string
-	 */
-	public const REQUIREMENT_NIGHT_MODE = 'NightMode';
-
-	/**
-	 * @var string
-	 */
 	public const PREF_KEY_NIGHT_MODE = 'vector-theme';
 
 	/**
@@ -282,18 +238,6 @@ final class Constants {
 	 * @var string
 	 */
 	public const PREF_NIGHT_MODE = 'PrefNightMode';
-
-	/**
-	 * @var string
-	 */
-	public const VECTOR_2022_BETA_KEY = 'vector-2022-beta-feature';
-
-	/**
-	 * @var array
-	 */
-	public const VECTOR_BETA_FEATURES = [
-		self::CONFIG_KEY_NIGHT_MODE,
-	];
 
 	/**
 	 * This class is for namespacing constants only. Forbid construction.

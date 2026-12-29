@@ -5,8 +5,8 @@
 			"Nieszczarda2",
 			"Red Winged Duck",
 			"Renessaince",
-			"Wizardist",
-			"Ucukor"
+			"Ucukor",
+			"Wizardist"
 		]
 	},
 	"skinname-vector": "Стары Вэктар (2010)",
@@ -15,8 +15,6 @@
 	"vector-skin-desc": "Забясьпечвае 2 тэмы Вэктару:\n* 2011 — сучасная вэрсія MonoBook з абноўленым выглядам і шматлікімі паляпшэньнямі;\n* 2022 — Вэктар, збудаваны ў межах праекту ФВМ [https://www.mediawiki.org/wiki/Desktop_Improvements Desktop Improvements].",
 	"prefs-vector-enable-vector-1-label": "Ужыць стары Вэктар",
 	"prefs-vector-enable-vector-1-help": "Цягам наступных гадоў мы будзем паступова абнаўляць тэму Вэктар. Пераемны Вэктар дазволіць вам праглядаць старую вэрсію Вэктару (паводле стану на сьнежань 2019 году). Каб даведацца пра абнаўленьні болей, зайдзіце на старонку [https://www.mediawiki.org/wiki/Reading/Web/Desktop_Improvements нашага праекту].",
-	"vector-opt-out": "Пераключыцца на стары выгляд",
-	"vector-opt-out-tooltip": "Зьмяніце налады, каб вярнуцца да старой тэмы (старога Вэктару)",
 	"vector.css": "/* Усе зьмешчаныя тут CSS будуць загружаныя для ўдзельнікаў, якія выкарыстоўваюць тэму афармленьня Вэктар */",
 	"vector.js": "/* Увесь зьмешчаны тут JavaScript будзе загружаны для ўдзельнікаў, якія выкарыстоўваюць тэму афармленьня Вэктар */",
 	"vector-action-toggle-sidebar": "Пераключыць бакавую панэль",
@@ -24,7 +22,7 @@
 	"vector-language-button-aria-label": "Перайсьці да артыкула на іншай мове. Выбраць з: {{PLURAL:$1|$1 language|$1 languages}}",
 	"vector-language-button-label": "{{PLURAL:$1|$1 мова|$1 мовы|$1 моваў}}",
 	"vector-no-language-button-label": "Дадаць мовы",
-	"vector-no-language-button-aria-label": "Гэты артыкул існуе толькі гэтай мовай. Дадайце артыкулы іншымі мовамі",
+	"vector-no-language-button-aria-label": "Гэты артыкул даступны толькі гэтай мовай. Дадайце артыкулы іншымі мовамі",
 	"vector-language-variant-switcher-label": "Зьмяніць варыянт мовы",
 	"vector-action-addsection": "Дадаць тэму",
 	"vector-action-delete": "Выдаліць",
@@ -54,15 +52,10 @@
 	"skin-theme-night-label": "Цёмная",
 	"skin-theme-os-label": "Аўтаматычна",
 	"skin-theme-exclusion-notice": "Гэтая старонка заўсёды выводзіцца ў сьветлым рэжыме.",
-	"vector-search-loader": "Загрузка прапановаў пошуку",
-	"vector-searchsuggest-containing": "Пошук старонак, якія маюць <strong class=\"cdx-typeahead-search__search-footer__query\">$1</strong>",
 	"vector-intro-page": "Help:Уводзіны",
 	"vector-toc-label": "Зьмест",
 	"vector-toc-beginning": "Пачатак",
 	"vector-toc-toggle-button-label": "Пераключыць падразьдзел $1",
-	"vector-anon-user-menu-pages": "Старонкі для неаўтарызаваных рэдактараў",
-	"vector-anon-user-menu-pages-learn": "даведацца болей",
-	"vector-anon-user-menu-pages-label": "Даведайцеся пра рэдагаваньне болей",
 	"vector-main-menu-tooltip": "Галоўнае мэню",
 	"vector-toc-menu-tooltip": "Зьмест",
 	"vector-toc-collapsible-button-label": "Схаваць/паказаць зьмест",
@@ -79,7 +72,5 @@
 	"tooltip-vector-anon-user-menu-title": "Болей парамэтраў",
 	"vector-prefs-limited-width": "Уключыць рэжым абмежаванай шырыні",
 	"vector-prefs-limited-width-help": "Уключыць рэжым абмежаванай шырыні дзеля лепшага чытаньня.",
-	"vector-appearance-unpinned-popup": "Мэню выгляду перасунулася сюды.",
-	"vector-2022-beta-preview-label": "Даступнасьць для чытаньня (Вэктар-2022)",
-	"vector-2022-beta-preview-description": "Атрымайце раньні доступ да новых функцыяў чытаньня, такіх як паляпшэньне тыпаграфікі і цёмны рэжым."
+	"vector-appearance-unpinned-popup": "Мэню выгляду перасунулася сюды."
 }

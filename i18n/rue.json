@@ -1,20 +1,19 @@
 {
 	"@metadata": {
 		"authors": [
+			"Cevioch",
 			"Constraque",
 			"Gazeb",
 			"Gramo Džukić",
 			"KHMELNYTSKYIA",
-			"Tkalyn",
-			"Cevioch"
+			"Oujon",
+			"Tkalyn"
 		]
 	},
 	"skinname-vector": "Старый Вектор (2010)",
 	"skinname-vector-2022": "Вектор (2022)",
 	"vector-specialversion-name": "Вектор",
 	"prefs-vector-enable-vector-1-label": "Хосновати Старый Вектор",
-	"vector-opt-out": "Переключити ся на старый вызир",
-	"vector-opt-out-tooltip": "Наштімовує старый вызир (Старый Вектор)",
 	"vector-languages": "Языкы",
 	"vector-no-language-button-label": "Додати языкы",
 	"vector-action-addsection": "Придати тему",
@@ -46,5 +45,8 @@
 	"vector-toc-collapsible-button-label": "Указати/спрятати содержай",
 	"vector-site-nav-label": "Сайт",
 	"vector-main-menu-label": "Головне меню",
-	"vector-page-tools-actions-label": "Дїї"
+	"vector-page-tools-label": "Інштрументы",
+	"vector-page-tools-general-label": "Обще",
+	"vector-page-tools-actions-label": "Дїї",
+	"vector-unpin-element-label": "сховати"
 }

@@ -7,18 +7,7 @@ use MediaWiki\Title\Title;
  * VectorComponentLanguageButton component
  */
 class VectorComponentLanguageDropdown implements VectorComponent {
-	/** @var string */
-	private $label;
-	/** @var string */
-	private $ariaLabel;
-	/** @var string */
-	private $class;
-	/** @var int */
-	private $numLanguages;
-	/** @var array */
-	private $menuContentsData;
-	/** @var Title|null */
-	private $title;
+	private readonly array $menuContentsData;
 
 	/**
 	 * @param string $label human readable
@@ -31,20 +20,21 @@ class VectorComponentLanguageDropdown implements VectorComponent {
 	 * @param Title|null $title
 	 */
 	public function __construct(
-		string $label, string $ariaLabel, string $class, int $numLanguages,
+		private readonly string $label,
+		private readonly string $ariaLabel,
+		private string $class,
+		private readonly int $numLanguages,
 		// @todo: replace with >MenuContents class.
-		string $itemHTML, string $beforePortlet = '', string $afterPortlet = '', $title = null
+		string $itemHTML,
+		string $beforePortlet = '',
+		string $afterPortlet = '',
+		private readonly ?Title $title = null,
 	) {
-		$this->label = $label;
-		$this->ariaLabel = $ariaLabel;
-		$this->class = $class;
-		$this->numLanguages = $numLanguages;
 		$this->menuContentsData = [
 			'html-items' => $itemHTML,
 			'html-before-portal' => $beforePortlet,
 			'html-after-portal' => $afterPortlet,
 		];
-		$this->title = $title;
 	}
 
 	/**
@@ -52,11 +42,15 @@ class VectorComponentLanguageDropdown implements VectorComponent {
 	 */
 	public function getTemplateData(): array {
 		$title = $this->title;
-		$isSubjectPage = $title && $title->exists() && !$title->isTalkPage();
+		$isSubjectPage = ( $title && $title->exists() && !$title->isTalkPage() ) ||
+			( $title && $title->isSpecialPage() && $this->numLanguages );
 		// If page doesn't exist or if it's in a talk namespace, we should
 		// display a less prominent "language" button, without a label, and
 		// quiet instead of progressive. For this reason some default values
 		// should be updated for this case. (T316559)
+		//
+		// However, if it is a special page and has interlanguage links, those
+		// should be displayed. (T389192)
 		$buttonClasses = 'cdx-button cdx-button--fake-button cdx-button--fake-button--enabled cdx-button--weight-quiet';
 		if ( !$isSubjectPage ) {
 			$icon = 'language';
@@ -76,7 +70,7 @@ class VectorComponentLanguageDropdown implements VectorComponent {
 		// ext.uls.interface attaches click handler to this selector.
 		$dropdownData['checkbox-class'] = $checkboxClass;
 		$dropdownData['icon'] = $icon;
-		$dropdownData['aria-label'] = $this->ariaLabel;
+		$dropdownData['aria-description'] = $this->ariaLabel;
 		$dropdownData['is-language-selector-empty'] = !$isSubjectPage;
 
 		return $dropdownData + $this->menuContentsData;

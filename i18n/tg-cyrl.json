@@ -2,9 +2,9 @@
 	"@metadata": {
 		"authors": [
 			"Darafsh",
+			"Farorud",
 			"Ibrahim",
-			"ZulfiqorF",
-			"Farorud"
+			"ZulfiqorF"
 		]
 	},
 	"skinname-vector": "Вектор, кӯҳна (2010)",
@@ -29,7 +29,7 @@
 	"vector-jumptocontent": "Ҷаҳиш ба мӯҳтаво",
 	"vector-more-actions": "Бештар",
 	"vector-appearance-label": "Намуди зоҳирӣ",
-	"vector-feature-limited-width-name": "Паҳно",
+	"vector-feature-limited-width-name": "Паҳноӣ",
 	"vector-feature-limited-width-0-label": "Паҳн",
 	"vector-feature-limited-width-1-label": "Стандарт",
 	"vector-feature-custom-font-size-name": "Матн",
@@ -41,12 +41,8 @@
 	"skin-theme-night-label": "Торик",
 	"skin-theme-os-label": "Худкор",
 	"skin-theme-exclusion-notice": "Ин саҳифа ҳамеша дар ҳолати равшан аст.",
-	"vector-searchsuggest-containing": "Ҷустуҷӯи саҳифаҳои дорои <strong class=\"cdx-typeahead-search__search-footer__query\">$1</strong>",
 	"vector-toc-label": "Муҳтавоҳо",
 	"vector-toc-beginning": "Ибтидо",
-	"vector-anon-user-menu-pages": "Саҳифаҳо барои вироишгарони ғайримуҷоз",
-	"vector-anon-user-menu-pages-learn": "бештар фаҳмидан",
-	"vector-anon-user-menu-pages-label": "Бештар дар бораи вироиш",
 	"vector-main-menu-tooltip": "Менюи асосӣ",
 	"vector-toc-menu-tooltip": "Мундариҷа",
 	"vector-toc-collapsible-button-label": "Нишон додан/Пӯшидани мундариҷа",

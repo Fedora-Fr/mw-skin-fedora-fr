@@ -2,7 +2,14 @@
  * @typedef {Object} ClientPreference
  * @property {string[]} options that are valid for this client preference
  * @property {string} preferenceKey for registered users.
- * @property {string} betaMessage whether to show a notice indicating this feature is in beta.
+ * @property {string} [betaMessage] whether to show a notice indicating this feature is in beta.
+ * @property {string} [linkLabelMessage] message key for link label.
+ * @property {boolean} [linkLabelLoggedInOnly] whether the link label should only be shown to
+ *  logged in users.
+ * @property {string} [linkLabelUrl] URL for link label.
+ * @property {string} [linkLabelTooltip] tooltip for link label.
+ * @property {string} [linkLabelUrlParameter] message key for URL parameter (which itself takes
+ * a URL to the current page)
  * @property {string} [type] defaults to radio. Supported: radio, switch
  * @property {Function} [callback] callback executed after a client preference has been modified.
  */
@@ -47,7 +54,7 @@ function isFeatureExcluded( featureName ) {
 function getVisibleClientPreferences( config ) {
 	const active = getClientPreferences();
 	// Order should be based on key in config.json
-	return Object.keys( config ).filter( ( key ) => active.indexOf( key ) > -1 );
+	return Object.keys( config ).filter( ( key ) => active.includes( key ) );
 }
 
 /**
@@ -59,6 +66,7 @@ function getVisibleClientPreferences( config ) {
 function toggleDocClassAndSave( featureName, value, config, userPreferences ) {
 	const pref = config[ featureName ];
 	const callback = pref.callback || ( () => {} );
+	const hook = mw.hook( 'skin-client-preference.change' );
 	if ( mw.user.isNamed() ) {
 		// FIXME: Ideally this would be done in mw.user.clientprefs API.
 		// mw.user.clientPrefs.get is marked as being only stable for anonymous and temporary users.
@@ -70,6 +78,9 @@ function toggleDocClassAndSave( featureName, value, config, userPreferences ) {
 		document.documentElement.classList.add( `${ featureName }-clientpref-${ value }` );
 		// Client preferences often change the layout of the page significantly, so emit
 		// a window resize event for other apps that need to update (T374092).
+		// This is used by VisualEditor. If you plan to use this event for any other
+		// purpose please let web team know so we can understand the use case better
+		// (T375559 for more details).
 		window.dispatchEvent( new Event( 'resize' ) );
 		// Ideally this should be taken care of via a single core helper function.
 		mw.util.debounce( () => {
@@ -84,6 +95,7 @@ function toggleDocClassAndSave( featureName, value, config, userPreferences ) {
 		mw.user.clientPrefs.set( featureName, value );
 		callback();
 	}
+	hook.fire( featureName, value );
 }
 
 /**
@@ -122,9 +134,15 @@ function makeInputElement( type, featureName, value ) {
  */
 function makeLabelElement( featureName, value ) {
 	const label = document.createElement( 'label' );
-	// eslint-disable-next-line mediawiki/msg-doc
-	label.textContent = mw.msg( `${ featureName }-${ value }-label` );
+	label.classList.add( 'cdx-label' );
 	label.setAttribute( 'for', getInputId( featureName, value ) );
+
+	const labelText = document.createElement( 'span' );
+	labelText.classList.add( 'cdx-label__label__text' );
+	// eslint-disable-next-line mediawiki/msg-doc
+	labelText.textContent = mw.msg( `${ featureName }-${ value }-label` );
+
+	label.appendChild( labelText );
 	return label;
 }
 
@@ -146,19 +164,21 @@ function makeExclusionNotice( featureName ) {
 }
 
 /**
+ * @param {string} messageKey
  * @return {HTMLElement}
  */
-function makeBetaInfoTag() {
+function makeBetaInfoTag( messageKey ) {
 	const infoTag = document.createElement( 'span' );
 	// custom style to avoid moving heading bottom border.
 	const infoTagText = document.createElement( 'span' );
-	infoTagText.textContent = mw.message( 'vector-night-mode-beta-tag' ).text();
+	/* eslint-disable-next-line mediawiki/msg-doc */
+	infoTagText.textContent = mw.message( messageKey ).text();
 	infoTag.appendChild( infoTagText );
 	return infoTag;
 }
 
 /**
- * @param {Element} parent
+ * @param {HTMLElement} parent
  * @param {string} featureName
  * @param {string} value
  * @param {string} currentValue
@@ -189,23 +209,48 @@ function appendRadioToggle( parent, featureName, value, currentValue, config, us
 	input.addEventListener( 'change', () => {
 		toggleDocClassAndSave( featureName, value, config, userPreferences );
 	} );
+
+	// Prevent repeated arrow key navigation when key is held down
+	// to avoid rapid color changes that may trigger photosensitive reactions.
+	// Refer to [[phab:T402285]]
+	input.addEventListener( 'keydown', ( event ) => {
+		if ( event.key.startsWith( 'Arrow' ) && event.repeat ) {
+			event.preventDefault();
+		}
+	} );
 }
 
 /**
- * @param {HTMLElement} betaMessageElement
+ * @param {HTMLElement} linkContainer
+ * @param {ClientPreference} feature
  */
-function makeFeedbackLink( betaMessageElement ) {
-	if ( !mw.msg( 'vector-night-mode-issue-reporting-notice-url' ) ) {
+function makeLink( linkContainer, feature ) {
+	const urlKey = feature.linkLabelUrl;
+	const labelKey = feature.linkLabelMessage;
+	const linkLabelTooltip = feature.linkLabelTooltip;
+	const urlParamMsgKey = feature.linkLabelUrlParameter;
+	// per requirements: only logged in users can report errors (T372754)
+	const isDisplayed = feature.linkLabelLoggedInOnly ? !mw.user.isAnon() : true;
+	if ( !labelKey || !urlKey || !mw.msg( urlKey ) || !isDisplayed ) {
 		return;
 	}
-	const pageWikiLink = `[https://${ window.location.hostname + mw.util.getUrl( mw.config.get( 'wgPageName' ) ) } ${ mw.config.get( 'wgTitle' ) }]`;
-	const preloadTitle = mw.message( 'vector-night-mode-issue-reporting-preload-title', pageWikiLink ).text();
-	const link = mw.msg( 'vector-night-mode-issue-reporting-notice-url', window.location.host, preloadTitle );
-	const linkLabel = mw.message( 'vector-night-mode-issue-reporting-link-label' ).text();
+	let urlParam = '';
+	if ( urlParamMsgKey ) {
+		const pageWikiLink = `[https://${ window.location.hostname + mw.util.getUrl( mw.config.get( 'wgPageName' ) ) } ${ mw.config.get( 'wgTitle' ) }]`;
+		/* eslint-disable-next-line mediawiki/msg-doc */
+		urlParam = mw.message( urlParamMsgKey, pageWikiLink ).text();
+	}
+	/* eslint-disable-next-line mediawiki/msg-doc */
+	const link = mw.msg( urlKey, window.location.host, urlParam );
+	/* eslint-disable-next-line mediawiki/msg-doc */
+	const linkLabel = mw.message( labelKey ).text();
 	const anchor = document.createElement( 'a' );
 	anchor.setAttribute( 'href', link );
 	anchor.setAttribute( 'target', '_blank' );
-	anchor.setAttribute( 'title', mw.msg( 'vector-night-mode-issue-reporting-notice-tooltip' ) );
+	if ( linkLabelTooltip ) {
+		/* eslint-disable-next-line mediawiki/msg-doc */
+		anchor.setAttribute( 'title', mw.msg( linkLabelTooltip ) );
+	}
 	anchor.textContent = linkLabel;
 
 	/**
@@ -224,12 +269,14 @@ function makeFeedbackLink( betaMessageElement ) {
 		anchor.prepend( icon );
 		anchor.removeEventListener( 'click', showSuccessFeedback );
 	};
-	anchor.addEventListener( 'click', ( event ) => showSuccessFeedback( event ) );
-	betaMessageElement.appendChild( anchor );
+	if ( feature.linkLabelUrlParameter ) {
+		anchor.addEventListener( 'click', ( event ) => showSuccessFeedback( event ) );
+	}
+	linkContainer.appendChild( anchor );
 }
 
 /**
- * @param {Element} form
+ * @param {HTMLElement} form
  * @param {string} featureName
  * @param {HTMLElement} labelElement
  * @param {string} currentValue
@@ -261,7 +308,7 @@ function appendToggleSwitch(
 
 /**
  * @param {string} className
- * @return {Element}
+ * @return {HTMLElement}
  */
 function createRow( className ) {
 	const row = document.createElement( 'div' );
@@ -284,7 +331,7 @@ const getFeatureLabelMsg = ( featureName ) => mw.message( `${ featureName }-name
  * @param {string} featureName
  * @param {Record<string,ClientPreference>} config
  * @param {UserPreferencesApi} userPreferences
- * @return {Element|null}
+ * @return {HTMLElement|null}
  */
 function makeControl( featureName, config, userPreferences ) {
 	const pref = config[ featureName ];
@@ -330,13 +377,14 @@ function makeControl( featureName, config, userPreferences ) {
 }
 
 /**
- * @param {Element} parent
+ * @param {HTMLElement} parent
  * @param {string} featureName
  * @param {Record<string,ClientPreference>} config
  * @param {UserPreferencesApi} userPreferences
  */
 function makeClientPreference( parent, featureName, config, userPreferences ) {
 	const labelMsg = getFeatureLabelMsg( featureName );
+	const feature = config[ featureName ];
 	// If the user is not debugging messages and no language exists,
 	// exit as its a hidden client preference.
 	if ( !labelMsg.exists() && mw.config.get( 'wgUserLanguage' ) !== 'qqx' ) {
@@ -346,8 +394,8 @@ function makeClientPreference( parent, featureName, config, userPreferences ) {
 		// @ts-ignore TODO: upstream patch URL
 		const portlet = mw.util.addPortlet( id, labelMsg.text() );
 
-		if ( config[ featureName ].betaMessage ) {
-			const betaInfoTag = makeBetaInfoTag();
+		if ( feature.betaMessage ) {
+			const betaInfoTag = makeBetaInfoTag( feature.betaMessage );
 			if ( !portlet.querySelector( '.vector-menu-heading span' ) ) {
 				portlet.querySelector( '.vector-menu-heading' ).textContent += ' ';
 				portlet.querySelector( '.vector-menu-heading' ).appendChild( betaInfoTag );
@@ -362,7 +410,8 @@ function makeClientPreference( parent, featureName, config, userPreferences ) {
 		if ( descriptionMsg.exists() ) {
 			const desc = document.createElement( 'span' );
 			desc.classList.add( 'skin-client-pref-description' );
-			desc.textContent = descriptionMsg.text();
+			// Description can include links so parse rather than text.
+			desc.innerHTML = descriptionMsg.parse();
 			if ( labelElement && labelElement.parentNode ) {
 				labelElement.appendChild( desc );
 			}
@@ -393,14 +442,11 @@ function makeClientPreference( parent, featureName, config, userPreferences ) {
 				}
 			}
 
-			if ( config[ featureName ].betaMessage && !isFeatureExcluded( featureName ) ) {
-				const betaMessageElement = document.createElement( 'span' );
-				betaMessageElement.id = `${ featureName }-beta-notice`;
-				// per requirements: only logged in users can report errors (T372754)
-				if ( !mw.user.isAnon() ) {
-					makeFeedbackLink( betaMessageElement );
-				}
-				row.appendChild( betaMessageElement );
+			if ( config[ featureName ].linkLabelUrl && !isFeatureExcluded( featureName ) ) {
+				const linkContainer = document.createElement( 'span' );
+				linkContainer.id = `${ featureName }-beta-notice`;
+				makeLink( linkContainer, feature );
+				row.appendChild( linkContainer );
 			}
 		}
 	}
@@ -412,20 +458,21 @@ function makeClientPreference( parent, featureName, config, userPreferences ) {
  * @param {string} selector of element to fill with client preferences
  * @param {Record<string,ClientPreference>} config
  * @param {UserPreferencesApi} [userPreferences]
- * @return {Promise<Node>}
+ * @return {Promise<HTMLElement>}
  */
 function render( selector, config, userPreferences ) {
-	const node = document.querySelector( selector );
-	if ( !node ) {
+	/** @type {HTMLElement|null} */
+	const el = document.querySelector( selector );
+	if ( !el ) {
 		return Promise.reject();
 	}
 	return new Promise( ( resolve ) => {
 		getVisibleClientPreferences( config ).forEach( ( pref ) => {
 			userPreferences = userPreferences || new mw.Api();
-			makeClientPreference( node, pref, config, userPreferences );
+			makeClientPreference( el, pref, config, userPreferences );
 		} );
 		mw.requestIdleCallback( () => {
-			resolve( node );
+			resolve( el );
 		} );
 	} );
 }

@@ -23,6 +23,7 @@
 namespace MediaWiki\Skins\Vector\FeatureManagement;
 
 use MediaWiki\Context\IContextSource;
+use MediaWiki\Skins\Vector\ConfigHelper;
 use MediaWiki\Skins\Vector\Constants;
 use MediaWiki\Skins\Vector\FeatureManagement\Requirements\DynamicConfigRequirement;
 use MediaWiki\Skins\Vector\FeatureManagement\Requirements\LimitedWidthContentRequirement;
@@ -41,16 +42,14 @@ use MediaWiki\User\Options\UserOptionsLookup;
  */
 class FeatureManagerFactory {
 
-	private UserOptionsLookup $userOptionsLookup;
-
 	public function __construct(
-		UserOptionsLookup $userOptionsLookup
+		private readonly ConfigHelper $configHelper,
+		private readonly UserOptionsLookup $userOptionsLookup,
 	) {
-		$this->userOptionsLookup = $userOptionsLookup;
 	}
 
 	public function createFeatureManager( IContextSource $context ): FeatureManager {
-		$featureManager = new FeatureManager( $this->userOptionsLookup, $context );
+		$featureManager = new FeatureManager( $this->configHelper, $this->userOptionsLookup, $context );
 
 		$request = $context->getRequest();
 		$config = $context->getConfig();
@@ -76,6 +75,15 @@ class FeatureManagerFactory {
 				Constants::REQUIREMENT_LANGUAGE_IN_HEADER
 			)
 		);
+		$featureManager->registerRequirement(
+			new OverridableConfigRequirement(
+				$config,
+				$user,
+				$request,
+				Constants::CONFIG_KEY_LANGUAGE_IN_MAIN_MENU,
+				Constants::REQUIREMENT_LANGUAGE_IN_MAIN_MENU
+			)
+		);
 
 		// ---
 
@@ -84,6 +92,15 @@ class FeatureManagerFactory {
 			[
 				Constants::REQUIREMENT_FULLY_INITIALISED,
 				Constants::REQUIREMENT_LANGUAGE_IN_HEADER,
+			]
+		);
+
+		$featureManager->registerFeature(
+			Constants::FEATURE_LANGUAGE_IN_MAIN_MENU,
+			[
+				Constants::REQUIREMENT_FULLY_INITIALISED,
+				Constants::REQUIREMENT_LANGUAGE_IN_HEADER,
+				Constants::REQUIREMENT_LANGUAGE_IN_MAIN_MENU
 			]
 		);
 
@@ -111,26 +128,6 @@ class FeatureManagerFactory {
 				Constants::REQUIREMENT_IS_MAIN_PAGE,
 				Constants::REQUIREMENT_LANGUAGE_IN_HEADER,
 				Constants::REQUIREMENT_LANGUAGE_IN_MAIN_PAGE_HEADER
-			]
-		);
-
-		// Feature: Sticky header
-		// ================================
-		$featureManager->registerRequirement(
-			new OverridableConfigRequirement(
-				$config,
-				$user,
-				$request,
-				Constants::CONFIG_STICKY_HEADER,
-				Constants::REQUIREMENT_STICKY_HEADER
-			)
-		);
-
-		$featureManager->registerFeature(
-			Constants::FEATURE_STICKY_HEADER,
-			[
-				Constants::REQUIREMENT_FULLY_INITIALISED,
-				Constants::REQUIREMENT_STICKY_HEADER
 			]
 		);
 
@@ -231,6 +228,7 @@ class FeatureManagerFactory {
 		$featureManager->registerRequirement(
 			new LimitedWidthContentRequirement(
 				$config,
+				$this->configHelper,
 				$request,
 				$title
 			)
@@ -286,26 +284,6 @@ class FeatureManagerFactory {
 			]
 		);
 
-		// Feature: Night mode (T355065)
-		// ============================================
-		$featureManager->registerRequirement(
-			new OverridableConfigRequirement(
-				$config,
-				$user,
-				$request,
-				Constants::CONFIG_KEY_NIGHT_MODE,
-				Constants::REQUIREMENT_NIGHT_MODE
-			)
-		);
-
-		$featureManager->registerFeature(
-			Constants::FEATURE_NIGHT_MODE,
-			[
-				Constants::REQUIREMENT_FULLY_INITIALISED,
-				Constants::REQUIREMENT_NIGHT_MODE
-			]
-		);
-
 		// Preference: Night mode (T355065)
 		// ============================================
 		$featureManager->registerRequirement(
@@ -323,7 +301,6 @@ class FeatureManagerFactory {
 			Constants::PREF_NIGHT_MODE,
 			[
 				Constants::REQUIREMENT_FULLY_INITIALISED,
-				Constants::REQUIREMENT_NIGHT_MODE,
 				Constants::REQUIREMENT_PREF_NIGHT_MODE
 			]
 		);

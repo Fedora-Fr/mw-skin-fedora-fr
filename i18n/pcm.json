@@ -1,8 +1,8 @@
 {
 	"@metadata": {
 		"authors": [
-			"Samatics",
-			"Pingponging"
+			"Pingponging",
+			"Samatics"
 		]
 	},
 	"vector-languages": "Langwej-dem",
@@ -30,10 +30,8 @@
 	"skin-theme-night-label": "Dak",
 	"skin-theme-os-label": "Otomatik",
 	"skin-theme-exclusion-notice": "Dis pej dey olwez bi for lait mod.",
-	"vector-searchsuggest-containing": "Find pej-dem wey get <strong class=\"cdx-typeahead-search__search-footer__query\">$1</strong>",
 	"vector-toc-label": "Wetin dey hie",
 	"vector-toc-beginning": "Stat",
-	"vector-anon-user-menu-pages": "Pej dem wey dey for editos wey no dey insaid",
 	"vector-main-menu-label": "Main menu",
 	"vector-feature-custom-font-size-exclusion-notice": "Dis pej dey olwez yuz smol font saiz",
 	"vector-page-tools-label": "Tins wey you go yuz wok",

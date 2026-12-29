@@ -1,7 +1,8 @@
 /*
- * Vector's common typography rules,
- * including whitespace with `margin` & `padding` and list bullets
+ * Common typography rules (Vector 2022).
+ * Including whitespace with `margin` & `padding` and list bullets
  * as part of typographic styles. Iconography wouldn't belong here.
+ * See also 'CSSCustomProperties.less' for font mode settings definitions.
  *
  */
 
@@ -11,7 +12,7 @@ html {
 
 html,
 body {
-	font-family: @font-family-sans;
+	font-family: @font-family-base;
 }
 
 ul {
@@ -33,7 +34,7 @@ pre,
 /* Use unscoped selector to allow edit sections outside of .mw-body-content and .vector-body (T160269) */
 .mw-editsection,
 .mw-editsection-like {
-	font-family: @font-family-sans;
+	font-family: @font-family-base;
 }
 
 /* Main content area, including siteNotice, indicators, categories, firstHeading and `.vector-body`. */
@@ -184,5 +185,5 @@ pre,
 
 .vector-body {
 	font-size: var( --font-size-medium );
-	line-height: var( --line-height-medium );
+	line-height: var( --line-height-content );
 }

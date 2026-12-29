@@ -1,9 +1,9 @@
 {
 	"@metadata": {
 		"authors": [
-			"WikiEditor50",
 			"Aristorkle",
-			"Noooote"
+			"Noooote",
+			"WikiEditor50"
 		]
 	},
 	"vector-languages": "Maga lenguaje",
@@ -14,8 +14,8 @@
 	"vector-action-move": "Move",
 	"vector-action-protect": "Protege",
 	"vector-view-create": "Crea",
-	"vector-view-edit": "Hace edit",
-	"vector-view-history": "Mira con el historia",
+	"vector-view-edit": "Man edit",
+	"vector-view-history": "Mira historial",
 	"vector-view-view": "Lee",
 	"vector-more-actions": "Tiene pa",
 	"vector-appearance-label": "Hechura",
@@ -31,10 +31,8 @@
 	"skin-theme-night-label": "Escuro",
 	"skin-theme-os-label": "Automatico",
 	"skin-theme-exclusion-notice": "Este pagina firme na modo arde.",
-	"vector-searchsuggest-containing": "Busca con el maga pagina aquel tiene <strong class=\"cdx-typeahead-search__search-footer__query\">$1</strong>",
 	"vector-toc-label": "Contenido",
 	"vector-toc-beginning": "Principio",
-	"vector-anon-user-menu-pages": "Maga pagina de maga editor  que ya man log out",
 	"vector-main-menu-label": "Primero menu",
 	"vector-feature-custom-font-size-exclusion-notice": "Este pagina ta usa firme diutay grandor de font",
 	"vector-page-tools-label": "Herramientas",

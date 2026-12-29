@@ -1,11 +1,11 @@
 {
 	"@metadata": {
 		"authors": [
+			"GrogeXaKaba",
+			"Letra.berdi",
 			"Quintino Lopes Castro Tavares",
 			"Waldir",
-			"Waldyrious",
-			"GrogeXaKaba",
-			"Letra.berdi"
+			"Waldyrious"
 		]
 	},
 	"skinname-vector": "Vector bédju (2010)",
@@ -14,12 +14,12 @@
 	"vector-skin-desc": "E ta furnisi 2 téma Vector:\n* 2011 - Verson mudérnu di MonoBook ku aspétu frésku i ku txeu midjoria ki torna uzu más faxi.\n* 2022 - Vector kiriadu kuma párti di prujétu [https://www.mediawiki.org/wiki/Desktop_Improvements Midjorias di Verson pa Kunputador] di Fundason Uikimídia.",
 	"prefs-vector-enable-vector-1-label": "Uza Vector Bédju",
 	"prefs-vector-enable-vector-1-help": "Na dikorer di óns siginti, gran-gran nu ta bai atualiza téma Vector. Ku Vector Bédju, ta kuntinua ta udjadu verson antigu di es téma (kel ki ta izistiba na dizénbru di 2019). Pa sabe más sobri tudu atualizason, bai pa nos [https://www.mediawiki.org/wiki/Reading/Web/Desktop_Improvements pájina di prujétu].",
-	"vector-opt-out": "Muda pa aspetu antigu",
 	"vector-action-toggle-sidebar": "Alterna bara lateral",
 	"vector-languages": "Lingas",
 	"vector-language-button-aria-label": "Bai pa un artigu na un otu linga.\nDispunívi na {{PLURAL:$1|linga}}",
 	"vector-language-button-label": "{{PLURAL:$1|$1 linga}}",
 	"vector-no-language-button-label": "Kirsenta lingas",
+	"vector-no-language-button-aria-label": "Es artigu sta dispunívi so na es linga. Kirsenta-l na otus linga",
 	"vector-language-variant-switcher-label": "Altera barianti di linga",
 	"vector-action-addsection": "Kirsenta tópiku",
 	"vector-action-delete": "Paga",
@@ -38,6 +38,7 @@
 	"vector-more-actions": "Más",
 	"vector-appearance-label": "Parsénsa",
 	"vector-appearance-tooltip": "Altera largéza i kor di pájina, i tamóin di létra",
+	"vector-personal-tools-tooltip": "Kunfigurasons pisual",
 	"vector-feature-limited-width-name": "Largéza",
 	"vector-feature-limited-width-0-label": "Largu",
 	"vector-feature-limited-width-1-label": "Padron",
@@ -55,9 +56,6 @@
 	"vector-toc-label": "Kuntiúdu",
 	"vector-toc-beginning": "Kumésu",
 	"vector-toc-toggle-button-label": "Alterna subisekson $1",
-	"vector-anon-user-menu-pages": "Pájinas pa iditoris diskunetadu",
-	"vector-anon-user-menu-pages-learn": "sabe más",
-	"vector-anon-user-menu-pages-label": "Sabe más sobri idison",
 	"vector-main-menu-tooltip": "Painél prinsipal",
 	"vector-toc-menu-tooltip": "Índisi",
 	"vector-toc-collapsible-button-label": "Alterna índisi",

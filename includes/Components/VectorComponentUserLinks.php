@@ -1,53 +1,43 @@
 <?php
 namespace MediaWiki\Skins\Vector\Components;
 
+use MediaWiki\Html\Html;
+use MediaWiki\Language\MessageLocalizer;
 use MediaWiki\Linker\Linker;
 use MediaWiki\Message\Message;
-use MediaWiki\Skin\SkinComponentLink;
-use MediaWiki\Title\MalformedTitleException;
-use MediaWiki\Title\Title;
 use MediaWiki\User\UserIdentity;
-use MessageLocalizer;
+use MediaWiki\User\UserNameUtils;
 
 /**
  * VectorComponentUserLinks component
  */
 class VectorComponentUserLinks implements VectorComponent {
-
-	private const BUTTON_CLASSES = 'cdx-button cdx-button--fake-button '
-		. 'cdx-button--fake-button--enabled cdx-button--weight-quiet';
-	private const ICON_ONLY_BUTTON_CLASS = 'cdx-button--icon-only';
-
-	/** @var MessageLocalizer */
-	private $localizer;
-	/** @var UserIdentity */
-	private $user;
-	/** @var array */
-	private $portletData;
-	/** @var array */
-	private $linkOptions;
-	/** @var string */
-	private $userIcon;
+	private const COLLAPSIBLE_CLASS = 'vector-user-links-dropdown--collapsible';
+	private const ACCOUNT_MENU_ITEM_KEYS = [
+		'createaccount',
+		'login',
+		'login-private',
+	];
+	private const OVERFLOW_MENU_ITEM_KEYS = [
+		'readinglists',
+		'watchlist',
+		'sitesupport',
+	];
 
 	/**
 	 * @param MessageLocalizer $localizer
 	 * @param UserIdentity $user
+	 * @param UserNameUtils $userNameUtils
 	 * @param array $portletData
-	 * @param array $linkOptions
 	 * @param string $userIcon that represents the current type of user
 	 */
 	public function __construct(
-		MessageLocalizer $localizer,
-		UserIdentity $user,
-		array $portletData,
-		array $linkOptions,
-		string $userIcon = 'userAvatar'
+		private readonly MessageLocalizer $localizer,
+		private readonly UserIdentity $user,
+		private readonly UserNameUtils $userNameUtils,
+		private readonly array $portletData,
+		private readonly string $userIcon = 'userAvatar',
 	) {
-		$this->localizer = $localizer;
-		$this->user = $user;
-		$this->portletData = $portletData;
-		$this->linkOptions = $linkOptions;
-		$this->userIcon = $userIcon;
 	}
 
 	/**
@@ -60,11 +50,10 @@ class VectorComponentUserLinks implements VectorComponent {
 
 	/**
 	 * @param bool $isDefaultAnonUserLinks
-	 * @param bool $isAnonEditorLinksEnabled
 	 * @param int $userLinksCount
 	 * @return VectorComponentDropdown
 	 */
-	private function getDropdown( $isDefaultAnonUserLinks, $isAnonEditorLinksEnabled, $userLinksCount ) {
+	private function getDropdown( $isDefaultAnonUserLinks, $userLinksCount ) {
 		$user = $this->user;
 		$isAnon = !$user->isRegistered();
 
@@ -76,8 +65,8 @@ class VectorComponentUserLinks implements VectorComponent {
 
 		// Hide entire user links dropdown on larger viewports if it only contains
 		// create account & login link, which are only shown on smaller viewports
-		if ( $isAnon && $isDefaultAnonUserLinks && !$isAnonEditorLinksEnabled ) {
-			$linkclass = ' user-links-collapsible-item';
+		if ( $isAnon && $isDefaultAnonUserLinks ) {
+			$linkclass = ' ' . self::COLLAPSIBLE_CLASS;
 
 			if ( $userLinksCount === 0 ) {
 				// The user links can be completely empty when even login is not possible
@@ -89,14 +78,16 @@ class VectorComponentUserLinks implements VectorComponent {
 			$class .= $linkclass;
 		}
 
-		$tooltip = '';
+		$tooltip = Html::expandAttributes( [
+			'title' => $this->msg( 'vector-personal-tools-tooltip' )->text(),
+		] );
 		$icon = $this->userIcon;
 		if ( $icon === '' && $userLinksCount ) {
-			$icon = 'ellipsis';
-			// T287494 We use tooltip messages to provide title attributes on hover over certain menu icons.
-			// For modern Vector, the "tooltip-p-personal" key is set to "User menu" which is appropriate for
-			// the user icon (dropdown indicator for user links menu) for logged-in users.
-			// This overrides the tooltip for the user links menu icon which is an ellipsis for anonymous users.
+			$icon = 'userAvatar';
+			// T287494 We use tooltips to provide title attributes on hover over certain menu icons.
+			// For modern Vector, the "tooltip-p-personal" key is set to "User menu" which is
+			// appropriate for the dropdown indicator for the user links menu for logged-in users.
+			// For anonymous users the menu also contains a donate link so we override the message.
 			$tooltip = Linker::tooltip( 'vector-anon-user-menu-title' ) ?? '';
 		}
 
@@ -106,125 +97,55 @@ class VectorComponentUserLinks implements VectorComponent {
 	}
 
 	/**
-	 * @param bool $isDefaultAnonUserLinks
-	 * @param bool $isAnonEditorLinksEnabled
+	 * @param UserIdentity $user
 	 * @return array
 	 */
-	private function getMenus( $isDefaultAnonUserLinks, $isAnonEditorLinksEnabled ) {
-		$user = $this->user;
-		$isAnon = !$user->isRegistered();
-		$portletData = $this->portletData;
-
-		// Hide default user menu on larger viewports if it only contains
-		// create account & login link, which are only shown on smaller viewports
-		// FIXME: Replace array_merge with an add class helper function
-		$userMenuClass = $portletData[ 'data-user-menu' ][ 'class' ];
-		$userMenuClass = $isAnon && $isDefaultAnonUserLinks ?
-			$userMenuClass . ' user-links-collapsible-item' : $userMenuClass;
-		$dropdownMenus = [
-			new VectorComponentMenu( [
-				'label' => null,
-				'class' => $userMenuClass
-			] + $portletData[ 'data-user-menu' ] )
-		];
-
-		if ( $isAnon ) {
-			// T317789: The `anontalk` and `anoncontribs` links will not be added to
-			// the menu if `$wgGroupPermissions['*']['edit']` === false which can
-			// leave the menu empty due to our removal of other user menu items in
-			// `Hooks::updateUserLinksDropdownItems`. In this case, we do not want
-			// to render the anon "learn more" link.
-			if ( $isAnonEditorLinksEnabled ) {
-				$anonUserMenuData = $portletData[ 'data-user-menu-anon-editor' ];
-				try {
-					$anonEditorLabelLinkData = [
-						'text' => $this->msg( 'vector-anon-user-menu-pages-learn' )->text(),
-						'href' => Title::newFromTextThrow( $this->msg( 'vector-intro-page' )->text() )->getLocalURL(),
-						'aria-label' => $this->msg( 'vector-anon-user-menu-pages-label' )->text(),
-					];
-					$anonEditorLabelLink = new SkinComponentLink(
-						'', $anonEditorLabelLinkData, $this->localizer, $this->linkOptions
-					);
-					$anonEditorLabelLinkHtml = $anonEditorLabelLink->getTemplateData()[ 'html' ];
-					$anonUserMenuData['html-label'] = $this->msg( 'vector-anon-user-menu-pages' )->escaped() .
-						" " . $anonEditorLabelLinkHtml;
-					$anonUserMenuData['label'] = null;
-				} catch ( MalformedTitleException $e ) {
-					// ignore (T340220)
-				}
-				$dropdownMenus[] = new VectorComponentMenu( $anonUserMenuData );
-			}
+	private function getOverflowKeys( $user ) {
+		// Only certain items get promoted to the overflow menu:
+		// * readinglist
+		// * watchlist
+		// * (account keys)
+		if ( $this->userNameUtils->isTemp( $user->getName() ) ) {
+			// Temporary accounts don't show the account items in overflow
+			return array_diff(
+				self::OVERFLOW_MENU_ITEM_KEYS,
+				self::ACCOUNT_MENU_ITEM_KEYS
+			);
 		} else {
-			// Logout isn't enabled for temp users, who are considered still considered registered
-			$isLogoutLinkEnabled = isset( $portletData[ 'data-user-menu-logout' ][ 'is-empty' ] ) &&
-				!$portletData[ 'data-user-menu-logout'][ 'is-empty' ];
-			if ( $isLogoutLinkEnabled ) {
-				$dropdownMenus[] = new VectorComponentMenu( [
-					'label' => null
-				] + $portletData[ 'data-user-menu-logout' ] );
+			return array_merge( self::OVERFLOW_MENU_ITEM_KEYS, self::ACCOUNT_MENU_ITEM_KEYS );
+		}
+	}
+
+	/**
+	 * @return array
+	 */
+	private function getMenus() {
+		$user = $this->user;
+		$portletData = $this->portletData;
+		$overflowKeys = self::getOverflowKeys( $user );
+		$userMenuData = $portletData[ 'data-user-menu' ][ 'array-items' ];
+		$userMenuOverrides = [];
+		// Construct overrides for any menu item that is duplicated in the overflow menu
+		foreach ( $overflowKeys as $key ) {
+			$menuItem = array_filter( $userMenuData, static function ( $item ) use ( $key ) {
+				return $item['name'] === $key;
+			} );
+
+			if ( $menuItem ) {
+				$menuItem = array_values( $menuItem )[0];
+				$userMenuOverrides[ $menuItem[ 'id' ] ] = [ 'collapsible' => true ];
 			}
 		}
 
-		return $dropdownMenus;
-	}
-
-	/**
-	 * Strips icons from the menu.
-	 *
-	 * @param array $arrayListItems
-	 * @return array
-	 */
-	private static function stripIcons( array $arrayListItems ) {
-		return array_map( static function ( $item ) {
-			$item['array-links'] = array_map( static function ( $link ) {
-				$link['icon'] = null;
-				return $link;
-			}, $item['array-links'] );
-			return $item;
-		}, $arrayListItems );
-	}
-
-	/**
-	 * Converts links to button icons
-	 *
-	 * @param array $arrayListItems
-	 * @param bool $iconOnlyButton whether label should be visible.
-	 * @param array $exceptions list of names of items that should not be converted.
-	 * @return array
-	 */
-	private static function makeLinksButtons( $arrayListItems, $iconOnlyButton = true, $exceptions = [] ) {
-		return array_map( static function ( $item ) use ( $iconOnlyButton, $exceptions ) {
-			if ( in_array( $item[ 'name'], $exceptions ) ) {
-				return $item;
-			}
-			$item['array-links'] = array_map( static function ( $link ) use ( $iconOnlyButton ) {
-				$link['array-attributes'] = array_map( static function ( $attribute ) use ( $iconOnlyButton ) {
-					if ( $attribute['key'] === 'class' ) {
-						$newClass = $attribute['value'] . ' ' . self::BUTTON_CLASSES;
-						if ( $iconOnlyButton ) {
-							$newClass .= ' ' . self::ICON_ONLY_BUTTON_CLASS;
-						}
-						$attribute['value'] = $newClass;
-					}
-					return $attribute;
-				}, $link['array-attributes'] );
-				return $link;
-			}, $item['array-links'] );
-			return $item;
-		}, $arrayListItems );
-	}
-
-	/**
-	 * Makes all menu items collapsible at lower resolutions.
-	 *
-	 * @param array $arrayListItems
-	 * @return array
-	 */
-	private static function makeItemsCollapsible( $arrayListItems ) {
-		return array_map( static function ( $item ) {
-			$item['class'] .= ' user-links-collapsible-item';
-			return $item;
-		}, $arrayListItems );
+		return [
+			new VectorComponentMenu( [
+				'id' => 'p-personal',
+				'label' => null,
+				'class' => $portletData[ 'data-user-menu' ][ 'class' ],
+				'html-tooltip' => $portletData[ 'data-user-menu' ][ 'html-tooltip' ] ?? '',
+				'array-list-items' => $userMenuData
+			], [], $userMenuOverrides )
+		];
 	}
 
 	/**
@@ -246,103 +167,122 @@ class VectorComponentUserLinks implements VectorComponent {
 	 */
 	public function getTemplateData(): array {
 		$portletData = $this->portletData;
-
+		$user = $this->user;
 		$userLinksCount = count( $portletData['data-user-menu']['array-items'] );
 		$isDefaultAnonUserLinks = $userLinksCount <= 3;
-		$isAnonEditorLinksEnabled = isset( $portletData['data-user-menu-anon-editor']['is-empty'] )
-			&& !$portletData['data-user-menu-anon-editor']['is-empty'];
 
-		$userInterfacePreferences = $this->makeLinksButtons(
-			$this->makeItemsCollapsible(
-				$portletData[ 'data-user-interface-preferences' ]['array-items'] ?? []
-			),
-			false
-		);
-		$userPage = $this->makeItemsCollapsible(
-			$this->stripIcons( $portletData[ 'data-user-page' ]['array-items'] ?? [] )
-		);
-		$notifications = $this->makeLinksButtons(
-			$portletData[ 'data-notifications' ]['array-items'] ?? [],
-			true,
-			[ 'talk-alert' ]
-		);
+		$preferencesData = $portletData[ 'data-user-interface-preferences' ]['array-items'] ?? [];
+		$preferencesMenu = new VectorComponentMenu( [
+			'id' => 'p-vector-user-menu-preferences',
+			'class' => self::getOverflowMenuClass( $preferencesData ),
+			'label' => null,
+			'html-items' => null,
+			'array-list-items' => $preferencesData,
+		], [
+			'button' => true,
+			'collapsible' => true,
+		] );
 
-		$overflow = $this->makeItemsCollapsible(
-			array_map(
-				static function ( $item ) {
-					// Since we're creating duplicate icons
-					$item['id'] .= '-2';
-					// Restore icon removed in hooks.
-					if ( $item['name'] === 'watchlist' ) {
-						$item['icon'] = 'watchlist';
+		$userPageData = $portletData[ 'data-user-page' ]['array-items'] ?? [];
+		$userPageMenu = new VectorComponentMenu( [
+			'id' => 'p-vector-user-menu-userpage',
+			'class' => self::getOverflowMenuClass( $userPageData ),
+			'label' => null,
+			'html-items' => null,
+			'array-list-items' => $userPageData,
+			'html-after-portal' => $portletData[ 'data-user-page' ]['html-after-portal'] ?? '',
+		], [
+			'collapsible' => true,
+			'icon' => null,
+		] );
+
+		$notificationsData = $portletData[ 'data-notifications' ]['array-items'] ?? [];
+		$notificationsMenu = new VectorComponentMenu( [
+			'id' => 'p-vector-user-menu-notifications',
+			'class' => self::getOverflowMenuClass( $notificationsData ),
+			'label' => null,
+			'html-items' => null,
+			'array-list-items' => $notificationsData,
+		], [
+			'button' => [
+				'iconOnly' => true,
+			],
+		], [
+			'pt-talk-alert' => [
+				'button' => false,
+				'icon' => null,
+			],
+		] );
+
+		$overflowKeys = self::getOverflowKeys( $user );
+		$overflowData = array_map(
+			static function ( $item ) {
+				// Since we're creating duplicate icons
+				$item['id'] .= '-2';
+				return $item;
+			},
+			// array_filter preserves keys so use array_values to restore array.
+			array_values(
+				array_filter(
+					$portletData['data-user-menu']['array-items'] ?? [],
+					static function ( $item ) use ( $overflowKeys ) {
+						$name = $item['name'];
+						return in_array( $name, $overflowKeys );
 					}
-					return $item;
-				},
-				// array_filter preserves keys so use array_values to restore array.
-				array_values(
-					array_filter(
-						$portletData['data-user-menu']['array-items'] ?? [],
-						static function ( $item ) {
-							// Only certain items get promoted to the overflow menu:
-							// * watchlist
-							// * login
-							// * create account
-							$name = $item['name'];
-							return in_array( $name, [ 'watchlist', 'createaccount', 'login', 'login-private' ] );
-						}
-					)
 				)
 			)
 		);
-		// Convert to buttons for logged in users.
-		// For anons these will remain as links.
-		// Note: This list is empty for temporary users currently.
-		if ( $this->user->isRegistered() ) {
-			$overflow = $this->makeLinksButtons( $overflow );
-		}
 
-		$preferencesMenu = new VectorComponentMenu( [
-			'id' => 'p-vector-user-menu-preferences',
-			'class' => self::getOverflowMenuClass( $userInterfacePreferences ),
-			'label' => null,
-			'html-items' => null,
-			'array-list-items' => $userInterfacePreferences,
-		] );
-		$userPageMenu = new VectorComponentMenu( [
-			'id' => 'p-vector-user-menu-userpage',
-			'class' => self::getOverflowMenuClass( $userPage ),
-			'label' => null,
-			'html-items' => null,
-			'array-list-items' => $userPage,
-		] );
-		$notificationsMenu = new VectorComponentMenu( [
-			'id' => 'p-vector-user-menu-notifications',
-			'class' => self::getOverflowMenuClass( $notifications ),
-			'label' => null,
-			'html-items' => null,
-			'array-list-items' => $notifications,
-		] );
+		// Logged in overflow menu items are icon only buttons
+		// Styles for anon overflow menu is generally collapsible with no icon
+		// the overflow donate link (pt-sitesupport-2) is an exception
+		$overflowStyles = $this->user->isRegistered() ? [
+			'button' => [
+				'iconOnly' => true,
+			],
+			'collapsible' => true,
+		] : [
+			'button' => true,
+			'collapsible' => true,
+		];
+
+		// Disable buttons and hide icons for the account actions:
+		$overflowOverrides = [];
+		foreach ( self::ACCOUNT_MENU_ITEM_KEYS as $key ) {
+			$overflowOverrides['pt-' . $key . '-2'] = [
+				'button' => false,
+				'icon' => null,
+				'collapsible' => true,
+			];
+		}
+		// also disable button and hide icon for donate (T425721)
+		$overflowOverrides['pt-sitesupport-2'] = [
+			'button' => false,
+			'icon' => null,
+			'collapsible' => true,
+		];
+
 		$overflowMenu = new VectorComponentMenu( [
 			'id' => 'p-vector-user-menu-overflow',
-			'class' => self::getOverflowMenuClass( $overflow ),
+			'class' => self::getOverflowMenuClass( $overflowData ),
 			'label' => null,
 			'html-items' => null,
-			'array-list-items' => $overflow,
-		] );
+			'array-list-items' => $overflowData,
+		], $overflowStyles, $overflowOverrides );
 
 		return [
 			'is-wide' => array_filter(
-				[ $overflow, $notifications, $userPage, $userInterfacePreferences ]
+				[ $overflowData, $notificationsData, $userPageData, $preferencesData ]
 			) !== [],
 			'data-user-links-notifications' => $notificationsMenu->getTemplateData(),
 			'data-user-links-overflow' => $overflowMenu->getTemplateData(),
 			'data-user-links-preferences' => $preferencesMenu->getTemplateData(),
 			'data-user-links-user-page' => $userPageMenu->getTemplateData(),
 			'data-user-links-dropdown' => $this->getDropdown(
-				$isDefaultAnonUserLinks, $isAnonEditorLinksEnabled, $userLinksCount )->getTemplateData(),
+				$isDefaultAnonUserLinks, $userLinksCount )->getTemplateData(),
 			'data-user-links-menus' => array_map( static function ( $menu ) {
 				return $menu->getTemplateData();
-			}, $this->getMenus( $isDefaultAnonUserLinks, $isAnonEditorLinksEnabled ) ),
+			}, $this->getMenus() ),
 		];
 	}
 }

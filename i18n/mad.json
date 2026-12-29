@@ -3,8 +3,8 @@
 		"authors": [
 			"Abdiafrizal",
 			"Boesenbergia",
-			"NoiX180",
-			"Munajad.MH"
+			"Munajad.MH",
+			"NoiX180"
 		]
 	},
 	"vector-languages": "Bhâsa-bhâsa",
@@ -32,10 +32,8 @@
 	"skin-theme-night-label": "Petteng",
 	"skin-theme-os-label": "Otomatis",
 	"skin-theme-exclusion-notice": "Kaca rèya ngangghuy settèlan terrang malolo.",
-	"vector-searchsuggest-containing": "Sarè kaca sè aèsse <strong class=\"cdx-typeahead-search__search-footer__query\">$1</strong>",
 	"vector-toc-label": "Èssè",
 	"vector-toc-beginning": "Mamolan",
-	"vector-anon-user-menu-pages": "Kaca sè meccè' sè la kalowar log",
 	"vector-main-menu-label": "Menu otama",
 	"vector-feature-custom-font-size-exclusion-notice": "Kaca rèya samanè ngangghuy okoran fon kènè'",
 	"vector-page-tools-label": "Pakakas",
