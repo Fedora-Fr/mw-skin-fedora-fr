@@ -1,10 +1,10 @@
 {
-  "name": "Vector",
+  "name": "FedoraFrVector",
   "version": "1.1.0",
   "author": ["Guillaume Kulakowski"],
   "url": "https://doc.fedora-fr.org",
-  "descriptionmsg": "vector-skin-desc",
-  "namemsg": "vector-specialversion-name",
+  "descriptionmsg": "Skin Fedora-Fr.org",
+  "namemsg": "FedoraFrVector",
   "license-name": "GPL-2.0-or-later",
   "type": "skin",
   "requires": {
